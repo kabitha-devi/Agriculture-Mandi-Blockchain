@@ -25,13 +25,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   void initState() {
     super.initState();
-    _fetchLocation();
+    // Fetch location in background without blocking
+    _fetchLocation().catchError((_) {});
   }
 
   Future<void> _fetchLocation() async {
+    if (!mounted) return;
     setState(() => _fetchingLocation = true);
     try {
-      final locationData = await _locationService.getCurrentLocation();
+      final locationData = await _locationService.getCurrentLocation().timeout(
+        const Duration(seconds: 3),
+        onTimeout: () => null,
+      );
       if (locationData != null && mounted) {
         setState(() {
           _location = locationData['location'];
@@ -40,7 +45,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         });
       }
     } catch (e) {
-      // Ignore location errors
+      // Silently fail
     }
     if (mounted) {
       setState(() => _fetchingLocation = false);

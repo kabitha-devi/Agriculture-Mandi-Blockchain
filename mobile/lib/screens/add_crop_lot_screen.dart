@@ -25,16 +25,27 @@ class _AddCropLotScreenState extends State<AddCropLotScreen> {
   @override
   void initState() {
     super.initState();
-    _fetchLocation();
+    // Fetch location in background without blocking
+    _fetchLocation().catchError((_) {});
   }
 
   Future<void> _fetchLocation() async {
+    if (!mounted) return;
     setState(() => _fetchingLocation = true);
-    final locationData = await _locationService.getCurrentLocation();
-    if (locationData != null) {
-      _locationController.text = locationData['location'];
+    try {
+      final locationData = await _locationService.getCurrentLocation().timeout(
+        const Duration(seconds: 3),
+        onTimeout: () => null,
+      );
+      if (locationData != null && mounted) {
+        _locationController.text = locationData['location'];
+      }
+    } catch (e) {
+      // Silently fail
     }
-    setState(() => _fetchingLocation = false);
+    if (mounted) {
+      setState(() => _fetchingLocation = false);
+    }
   }
 
   void _submit() async {
