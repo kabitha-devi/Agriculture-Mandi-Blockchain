@@ -30,15 +30,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _fetchLocation() async {
     setState(() => _fetchingLocation = true);
-    final locationData = await _locationService.getCurrentLocation();
-    if (locationData != null) {
-      setState(() {
-        _location = locationData['location'];
-        _latitude = locationData['latitude'];
-        _longitude = locationData['longitude'];
-      });
+    try {
+      final locationData = await _locationService.getCurrentLocation();
+      if (locationData != null && mounted) {
+        setState(() {
+          _location = locationData['location'];
+          _latitude = locationData['latitude'];
+          _longitude = locationData['longitude'];
+        });
+      }
+    } catch (e) {
+      // Ignore location errors
     }
-    setState(() => _fetchingLocation = false);
+    if (mounted) {
+      setState(() => _fetchingLocation = false);
+    }
   }
 
   void _register() async {

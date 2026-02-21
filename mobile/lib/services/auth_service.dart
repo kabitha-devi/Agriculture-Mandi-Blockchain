@@ -38,22 +38,26 @@ class AuthService {
     required String phone,
     required String password,
   }) async {
-    final response = await http.post(
-      Uri.parse('$baseUrl/auth/login'),
-      headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'phone': phone,
-        'password': password,
-      }),
-    );
+    try {
+      final response = await http.post(
+        Uri.parse('$baseUrl/auth/login'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'phone': phone,
+          'password': password,
+        }),
+      );
 
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      await _storage.write(key: 'jwt', value: data['access_token']);
-      return {'statusCode': response.statusCode, 'body': data};
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        await _storage.write(key: 'jwt', value: data['access_token']);
+        return {'statusCode': response.statusCode, 'body': data};
+      }
+
+      return {'statusCode': response.statusCode, 'body': jsonDecode(response.body)};
+    } catch (e) {
+      return {'statusCode': 500, 'body': {'detail': 'Connection error: $e'}};
     }
-
-    return {'statusCode': response.statusCode, 'body': jsonDecode(response.body)};
   }
 
   Future<UserModel?> getProfile() async {

@@ -6,6 +6,7 @@ import '../providers/auth_provider.dart';
 import 'add_crop_lot_screen.dart';
 import 'optimization_result_screen.dart';
 import 'transaction_history_screen.dart';
+import 'crop_price_search_screen.dart';
 
 class FarmerDashboardScreen extends StatefulWidget {
   const FarmerDashboardScreen({super.key});
@@ -30,6 +31,16 @@ class _FarmerDashboardScreenState extends State<FarmerDashboardScreen> {
       appBar: AppBar(
         title: const Text('Farmer Dashboard'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.search),
+            tooltip: 'Search Crop Prices',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const CropPriceSearchScreen(),
+              ),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.history),
             tooltip: 'Transaction History',

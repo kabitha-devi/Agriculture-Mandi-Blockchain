@@ -1,9 +1,19 @@
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 class LocationService {
   Future<Map<String, dynamic>?> getCurrentLocation() async {
     try {
+      // For web, return mock location
+      if (kIsWeb) {
+        return {
+          'location': 'Delhi, India',
+          'latitude': 28.7041,
+          'longitude': 77.1025,
+        };
+      }
+
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
         return null;
