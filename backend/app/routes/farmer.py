@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from typing import List
 
 from .. import models, schemas
-from ..dependencies import get_db, farmer_only
+from ..dependencies import get_db, farmer_only, get_current_user
 
 router = APIRouter()
 
@@ -75,3 +75,48 @@ def get_lot(
     if not lot:
         raise HTTPException(status_code=404, detail="Crop lot not found")
     return lot
+
+
+@router.get(
+    "/lots/{lot_id}/bids",
+    summary="Get all bids for farmer's lot"
+)
+def get_lot_bids(
+    lot_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(farmer_only)
+):
+    """Returns all mandi and logistics bids for a specific lot."""
+    lot = db.query(models.CropLot).filter(
+        models.CropLot.id == lot_id,
+        models.CropLot.farmer_id == current_user.id
+    ).first()
+    if not lot:
+        raise HTTPException(status_code=404, detail="Crop lot not found")
+    
+    mandi_bids = db.query(models.MandiBid).filter(
+        models.MandiBid.lot_id == lot_id
+    ).all()
+    
+    logistics_bids = db.query(models.LogisticsBid).filter(
+        models.LogisticsBid.lot_id == lot_id
+    ).all()
+    
+    return {
+        "lot_id": lot_id,
+        "mandi_bids": [{
+            "id": b.id,
+            "agent_id": b.agent_id,
+            "commission_percent": b.commission_percent,
+            "handling_fee": b.handling_fee,
+            "created_at": b.created_at
+        } for b in mandi_bids],
+        "logistics_bids": [{
+            "id": b.id,
+            "provider_id": b.provider_id,
+            "cost_per_km": b.cost_per_km,
+            "estimated_time": b.estimated_time,
+            "created_at": b.created_at
+        } for b in logistics_bids],
+        "total_bids": len(mandi_bids) + len(logistics_bids)
+    }

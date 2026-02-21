@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
+import '../services/location_service.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -15,6 +16,30 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _passwordController = TextEditingController();
   String _selectedRole = 'Farmer';
   final List<String> _roles = ['Farmer', 'Agent', 'Logistics', 'Admin'];
+  final LocationService _locationService = LocationService();
+  String? _location;
+  double? _latitude;
+  double? _longitude;
+  bool _fetchingLocation = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchLocation();
+  }
+
+  Future<void> _fetchLocation() async {
+    setState(() => _fetchingLocation = true);
+    final locationData = await _locationService.getCurrentLocation();
+    if (locationData != null) {
+      setState(() {
+        _location = locationData['location'];
+        _latitude = locationData['latitude'];
+        _longitude = locationData['longitude'];
+      });
+    }
+    setState(() => _fetchingLocation = false);
+  }
 
   void _register() async {
     if (_nameController.text.isEmpty || 
@@ -32,6 +57,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _phoneController.text,
       _passwordController.text,
       _selectedRole,
+      location: _location,
+      latitude: _latitude,
+      longitude: _longitude,
     );
 
     if (success) {
@@ -111,6 +139,37 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   return DropdownMenuItem(value: role, child: Text(role));
                 }).toList(),
                 onChanged: (val) => setState(() => _selectedRole = val!),
+              ),
+              const SizedBox(height: 20),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.green.shade50,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: Colors.green.shade200),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.location_on, color: Colors.green.shade700),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _fetchingLocation
+                          ? const Text('Fetching location...')
+                          : Text(
+                              _location ?? 'Location not available',
+                              style: TextStyle(
+                                color: _location != null ? Colors.black : Colors.grey,
+                              ),
+                            ),
+                    ),
+                    if (!_fetchingLocation)
+                      IconButton(
+                        icon: const Icon(Icons.refresh),
+                        onPressed: _fetchLocation,
+                        color: Colors.green.shade700,
+                      ),
+                  ],
+                ),
               ),
               const SizedBox(height: 40),
               SizedBox(

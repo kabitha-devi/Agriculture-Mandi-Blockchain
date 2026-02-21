@@ -31,7 +31,10 @@ def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
         name          = user.name,
         phone         = user.phone,
         password_hash = auth.hash_password(user.password),
-        role          = user.role
+        role          = user.role,
+        location      = user.location,
+        latitude      = user.latitude,
+        longitude     = user.longitude
     )
     db.add(new_user)
     db.commit()

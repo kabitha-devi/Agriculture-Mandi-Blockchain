@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/farmer_provider.dart';
+import '../services/location_service.dart';
 
 class AddCropLotScreen extends StatefulWidget {
   const AddCropLotScreen({super.key});
@@ -16,8 +17,25 @@ class _AddCropLotScreenState extends State<AddCropLotScreen> {
   final _locationController = TextEditingController();
   String? _selectedGrade;
   bool _storageAvailable = false;
+  final LocationService _locationService = LocationService();
+  bool _fetchingLocation = false;
 
   final List<String> _grades = ['A (Export)', 'B (Premium)', 'C (Standard)', 'D (Low)'];
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchLocation();
+  }
+
+  Future<void> _fetchLocation() async {
+    setState(() => _fetchingLocation = true);
+    final locationData = await _locationService.getCurrentLocation();
+    if (locationData != null) {
+      _locationController.text = locationData['location'];
+    }
+    setState(() => _fetchingLocation = false);
+  }
 
   void _submit() async {
     if (!_formKey.currentState!.validate()) return;
@@ -94,10 +112,23 @@ class _AddCropLotScreenState extends State<AddCropLotScreen> {
               const SizedBox(height: 20),
               TextFormField(
                 controller: _locationController,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Location',
                   hintText: 'Village or Mandi location',
-                  prefixIcon: Icon(Icons.location_on),
+                  prefixIcon: const Icon(Icons.location_on),
+                  suffixIcon: _fetchingLocation
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: Padding(
+                            padding: EdgeInsets.all(12),
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        )
+                      : IconButton(
+                          icon: const Icon(Icons.my_location),
+                          onPressed: _fetchLocation,
+                        ),
                 ),
               ),
               const SizedBox(height: 20),

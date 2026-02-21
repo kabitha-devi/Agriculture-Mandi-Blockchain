@@ -20,6 +20,9 @@ class UserCreate(BaseModel):
     phone:    str
     password: str
     role:     UserRole
+    location: Optional[str] = None
+    latitude: Optional[float] = None
+    longitude: Optional[float] = None
 
     @field_validator("phone")
     @classmethod

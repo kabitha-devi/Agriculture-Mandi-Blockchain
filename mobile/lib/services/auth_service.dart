@@ -13,6 +13,9 @@ class AuthService {
     required String phone,
     required String password,
     required String role,
+    String? location,
+    double? latitude,
+    double? longitude,
   }) async {
     final response = await http.post(
       Uri.parse('$baseUrl/auth/register'),
@@ -22,6 +25,9 @@ class AuthService {
         'phone': phone,
         'password': password,
         'role': role,
+        'location': location,
+        'latitude': latitude,
+        'longitude': longitude,
       }),
     );
 

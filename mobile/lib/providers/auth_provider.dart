@@ -29,7 +29,7 @@ class AuthProvider with ChangeNotifier {
     return false;
   }
 
-  Future<bool> register(String name, String phone, String password, String role) async {
+  Future<bool> register(String name, String phone, String password, String role, {String? location, double? latitude, double? longitude}) async {
     _isLoading = true;
     notifyListeners();
 
@@ -38,6 +38,9 @@ class AuthProvider with ChangeNotifier {
       phone: phone,
       password: password,
       role: role.toLowerCase(),
+      location: location,
+      latitude: latitude,
+      longitude: longitude,
     );
 
     _isLoading = false;
