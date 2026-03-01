@@ -5,16 +5,6 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 class LocationService {
   Future<Map<String, dynamic>?> getCurrentLocation() async {
     try {
-      // For web, return mock location immediately
-      if (kIsWeb) {
-        await Future.delayed(const Duration(milliseconds: 500));
-        return {
-          'location': 'Delhi, India',
-          'latitude': 28.7041,
-          'longitude': 77.1025,
-        };
-      }
-
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
         return {
